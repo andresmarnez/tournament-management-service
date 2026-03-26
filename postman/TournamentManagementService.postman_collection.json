@@ -1,0 +1,522 @@
+{
+  "info": {
+    "name": "Tournament Management Service",
+    "_postman_id": "tournament-management-service",
+    "description": "API collection for the Tournament Management Service — cEDH Commander tournament platform.\n\n**Setup:**\n1. Set the `baseUrl` variable (default: `http://localhost:8080/api/v1`)\n2. Call `Auth / Login` or `Auth / Register` — the access and refresh tokens are saved automatically.\n3. All protected requests will use `{{accessToken}}` automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",      "value": "http://localhost:8080/api/v1", "type": "string" },
+    { "key": "accessToken",  "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "userId",       "value": "", "type": "string" },
+    { "key": "tournamentId", "value": "", "type": "string" },
+    { "key": "roundId",      "value": "", "type": "string" },
+    { "key": "podId",        "value": "", "type": "string" },
+    { "key": "cardId",       "value": "", "type": "string" },
+    { "key": "deckId",       "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+
+    {
+      "name": "Engineering",
+      "item": [
+        {
+          "name": "Ping",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/engineering/ping", "host": ["{{baseUrl}}"], "path": ["engineering", "ping"] },
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"playerone\",\n  \"email\": \"playerone@example.com\",\n  \"password\": \"P@ssword1!\",\n  \"displayName\": \"Player One\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.userId && body.userId.uuid) {",
+                  "    pm.collectionVariables.set('userId', body.userId.uuid);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"playerone\",\n  \"password\": \"P@ssword1!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/", "host": ["{{baseUrl}}"], "path": ["users", ""] }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Player One Updated\",\n  \"email\": \"updated@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Tournaments",
+      "item": [
+        {
+          "name": "Get All Tournaments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/", "host": ["{{baseUrl}}"], "path": ["tournaments", ""] }
+          }
+        },
+        {
+          "name": "Get Tournament by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}"] }
+          }
+        },
+        {
+          "name": "Create Tournament",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/", "host": ["{{baseUrl}}"], "path": ["tournaments", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Season 1 cEDH Open\",\n  \"description\": \"First open cEDH Commander tournament\",\n  \"format\": \"CEDH_COMMANDER\",\n  \"maxPlayers\": 32,\n  \"totalRounds\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.tournamentId && body.tournamentId.uuid)",
+                  "    pm.collectionVariables.set('tournamentId', body.tournamentId.uuid);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Tournament",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Season 1 cEDH Open — Updated\",\n  \"status\": \"REGISTRATION\",\n  \"maxPlayers\": 40,\n  \"totalRounds\": 6\n}"
+            }
+          }
+        },
+        {
+          "name": "Register (current player)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/register", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "register"] }
+          }
+        },
+        {
+          "name": "Unregister (current player)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/register", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "register"] }
+          }
+        },
+        {
+          "name": "Delete Tournament",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Rounds",
+      "item": [
+        {
+          "name": "Get All Rounds",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", ""] }
+          }
+        },
+        {
+          "name": "Get Round by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}"] }
+          }
+        },
+        {
+          "name": "Create Round",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roundNumber\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.roundId && body.roundId.uuid)",
+                  "    pm.collectionVariables.set('roundId', body.roundId.uuid);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start Round",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/start", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "start"] }
+          }
+        },
+        {
+          "name": "Complete Round",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/complete", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "complete"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Pods",
+      "item": [
+        {
+          "name": "Get All Pods for Round",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/pods/", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "pods", ""] }
+          }
+        },
+        {
+          "name": "Get Pod by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/pods/{{podId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "pods", "{{podId}}"] }
+          }
+        },
+        {
+          "name": "Create Pod",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/pods/", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "pods", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": 1,\n  \"playerIds\": [\n    \"00000000-0000-0000-0000-000000000001\",\n    \"00000000-0000-0000-0000-000000000002\",\n    \"00000000-0000-0000-0000-000000000003\",\n    \"00000000-0000-0000-0000-000000000004\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.podId && body.podId.uuid)",
+                  "    pm.collectionVariables.set('podId', body.podId.uuid);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Pod Result — 1 WIN + 3 LOSS",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/pods/{{podId}}/result", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "pods", "{{podId}}", "result"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"results\": {\n    \"00000000-0000-0000-0000-000000000001\": \"WIN\",\n    \"00000000-0000-0000-0000-000000000002\": \"LOSS\",\n    \"00000000-0000-0000-0000-000000000003\": \"LOSS\",\n    \"00000000-0000-0000-0000-000000000004\": \"LOSS\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit Pod Result — 4 DRAW",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/rounds/{{roundId}}/pods/{{podId}}/result", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "rounds", "{{roundId}}", "pods", "{{podId}}", "result"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"results\": {\n    \"00000000-0000-0000-0000-000000000001\": \"DRAW\",\n    \"00000000-0000-0000-0000-000000000002\": \"DRAW\",\n    \"00000000-0000-0000-0000-000000000003\": \"DRAW\",\n    \"00000000-0000-0000-0000-000000000004\": \"DRAW\"\n  }\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Standings",
+      "item": [
+        {
+          "name": "Get Tournament Standings",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/standings/", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "standings", ""] }
+          }
+        },
+        {
+          "name": "Get Player Standing",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tournaments/{{tournamentId}}/standings/players/{{userId}}", "host": ["{{baseUrl}}"], "path": ["tournaments", "{{tournamentId}}", "standings", "players", "{{userId}}"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Cards",
+      "item": [
+        {
+          "name": "Get All Cards",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/cards/all", "host": ["{{baseUrl}}"], "path": ["cards", "all"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get Card by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/cards/{{cardId}}", "host": ["{{baseUrl}}"], "path": ["cards", "{{cardId}}"] },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Create Card",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/cards/", "host": ["{{baseUrl}}"], "path": ["cards", ""] },
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thrasios, Triton Hero\",\n  \"supertypes\": [\"LEGENDARY\"],\n  \"types\": [\"CREATURE\"],\n  \"subtypes\": [\"MERFOLK\", \"WIZARD\"],\n  \"colorIdentity\": [\"G\", \"U\"],\n  \"manaCost\": { \"G\": 1, \"U\": 1 },\n  \"price\": { \"amount\": 24.99, \"currency\": \"EUR\" },\n  \"text\": \"{4}: Look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped. If you don't put the card onto the battlefield, put it into your hand.\",\n  \"imageUrl\": \"https://example.com/thrasios.jpg\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.uuid) pm.collectionVariables.set('cardId', body.uuid);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Decks",
+      "item": [
+        {
+          "name": "Get My Decks",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/decks/", "host": ["{{baseUrl}}"], "path": ["decks", ""] }
+          }
+        },
+        {
+          "name": "Get Deck by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/decks/{{deckId}}", "host": ["{{baseUrl}}"], "path": ["decks", "{{deckId}}"] }
+          }
+        },
+        {
+          "name": "Create Deck",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/decks/", "host": ["{{baseUrl}}"], "path": ["decks", ""] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thrasios & Tymna Midrange\",\n  \"commanderIds\": [\n    \"{{cardId}}\",\n    \"00000000-0000-0000-0000-000000000099\"\n  ],\n  \"cardIds\": [\n    \"{{cardId}}\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.deckId && body.deckId.uuid)",
+                  "    pm.collectionVariables.set('deckId', body.deckId.uuid);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Deck",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/decks/{{deckId}}", "host": ["{{baseUrl}}"], "path": ["decks", "{{deckId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thrasios & Tymna Midrange v2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Deck",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/decks/{{deckId}}", "host": ["{{baseUrl}}"], "path": ["decks", "{{deckId}}"] }
+          }
+        }
+      ]
+    }
+
+  ]
+}
